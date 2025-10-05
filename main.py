@@ -1,5 +1,5 @@
 from modules.rna_dna_tools import is_nucleic_acid, transcribe, reverse, complement, reverse_complement
-from modules.rna_dna_tools import measure_gc, measure_quality
+from modules.filter import is_in_bounds, is_qualified
 complement_RNA = {
     "a": "u",
     "A": "U",
@@ -47,8 +47,12 @@ def run_dna_rna_tools(*args):
 
 def filter_fastq(seqs, gc_bounds=(0, 100), length_bounds=(0, 2**32), quality_threshold=0):
     filtered_seqs = {}
+    if isinstance(length_bounds, (int, float)):
+        len_left_bound, len_right_bound = (0, length_bounds)
+    else:
+        len_left_bound, len_right_bound = length_bounds
     for seq in seqs:
-        if measure_gc(seqs[seq][0], gc_bounds) and measure_quality(seqs[seq][1], quality_threshold) and int(length_bounds[0] <= len(seqs[seq][0]) <= int(length_bounds[1])+1):
+        if is_in_bounds(seqs[seq][0], gc_bounds, 'G', 'C') and is_qualified(seqs[seq][1], quality_threshold) and len_left_bound <= len(seqs[seq][0]) <= len_right_bound:
             filtered_seqs[seq] = seqs[seq]
     return filtered_seqs
           
