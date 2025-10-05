@@ -40,3 +40,15 @@ def complement(sequences):
 
 def reverse_complement(sequences):
     return reverse(complement(sequences))
+
+
+def measure_gc(sequence, gc_range):
+    if len(gc_range) == 1:
+        low_bound, upper_bound = 0, gc_range
+    else:
+        low_bound, upper_bound = gc_range
+    return low_bound <= (sequence.count('G') + sequence.count('C')) upper_bound+1
+
+def measure_quality(seq_quality, quality_threshold):
+    q_score = sum([ord(el)-33 for el in seq_quality])  
+    return 10**(-q_score/10) >= quality_threshold
